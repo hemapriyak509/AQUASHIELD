@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQUASHIELD | Water Quality Monitoring</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="brand">
+            <span class="brand-icon">💧</span>
+            <div>
+                <h1>AQUASHIELD</h1>
+                <p>Smart Water Quality Protection</p>
+            </div>
+        </div>
+
+        <div class="connection">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="connectionStatus">Connecting...</span>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="welcome">
+            <div>
+                <p class="eyebrow">MONITORING SYSTEM</p>
+                <h2>Water Quality Dashboard</h2>
+                <p>Monitor water parameters and detect unusual changes.</p>
+            </div>
+            <div class="live-label">● LIVE MONITORING</div>
+        </section>
+
+        <section class="metrics">
+            <div class="metric-card">
+                <p>pH LEVEL</p>
+                <h3 id="phValue">--</h3>
+                <span>Acidity / Alkalinity</span>
+            </div>
+
+            <div class="metric-card">
+                <p>TURBIDITY</p>
+                <h3 id="turbidityValue">--</h3>
+                <span>Water cloudiness (NTU)</span>
+            </div>
+
+            <div class="metric-card">
+                <p>TEMPERATURE</p>
+                <h3 id="temperatureValue">--</h3>
+                <span>Water temperature (°C)</span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h3>Overall System Status</h3>
+            <div id="waterStatus" class="status-message">
+                Waiting for sensor readings...
+            </div>
+            <p class="updated">
+                Last updated:
+                <span id="lastUpdated">--</span>
+            </p>
+        </section>
+
+        <section class="panel">
+            <h3>Water Quality Alerts</h3>
+            <div id="alertBox">
+                <p>Waiting for readings...</p>
+            </div>
+        </section>
+
+        <!-- Reading History Section -->
+        <section class="panel history-panel">
+            <h3>Water Reading History</h3>
+            <p>Previously recorded water quality readings.</p>
+
+            <p id="historyStatus">Loading reading history...</p>
+
+            <div class="history-table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>pH</th>
+                            <th>Turbidity</th>
+                            <th>Temperature</th>
+                            <th>Date & Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                        <tr>
+                            <td colspan="5">Loading data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="notice">
+            <strong>Demo Mode:</strong>
+            Readings are simulated for this prototype. These readings
+            are not actual sensor measurements and cannot confirm
+            whether water is safe to drink.
+        </section>
+
+    </main>
+
+    <footer>
+        AQUASHIELD © 2026 |
+        Automated Water Quality Protection System
+    </footer>
+
+    <script src="/static/script.js"></script>
+
+</body>
+</html>
