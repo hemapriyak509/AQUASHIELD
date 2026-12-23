@@ -213,3 +213,97 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+/* AQUASHIELD - Professional History Table */
+
+.panel {
+    overflow-x: auto;
+}
+
+.panel table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    margin-top: 18px;
+    font-size: 14px;
+}
+
+.panel table thead {
+    background: #eaf4fb;
+}
+
+.panel table th {
+    color: #092b4c;
+    font-weight: 700;
+    text-align: left;
+    padding: 15px 18px;
+    border-bottom: 2px solid #d5e5f0;
+    white-space: nowrap;
+}
+
+.panel table td {
+    padding: 13px 18px;
+    border-bottom: 1px solid #e8eef4;
+    color: #40536b;
+    white-space: nowrap;
+}
+
+.panel table tbody tr:nth-child(even) {
+    background: #f7fafc;
+}
+
+.panel table tbody tr:hover {
+    background: #eaf6fc;
+}
+
+.panel table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+@media (max-width: 700px) {
+    .panel {
+        padding: 16px;
+    }
+
+    .panel table {
+        font-size: 12px;
+    }
+
+    .panel table th,
+    .panel table td {
+        padding: 11px 12px;
+    }
+}
+.history-table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 18px;
+}
+
+.history-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    table-layout: auto;
+}
+
+.history-table th,
+.history-table td {
+    padding: 14px 18px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid #e5edf3;
+}
+
+.history-table th {
+    background-color: #eaf4fb;
+    color: #092b4c;
+}
+
+.history-table td {
+    color: #40536b;
+}
+
+.history-table tbody tr:hover {
+    background-color: #eaf6fc;
+}
+
