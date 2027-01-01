@@ -1,15 +1,12 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>AQUASHIELD - Login</title>
 
     <style>
-
         * {
             margin: 0;
             padding: 0;
@@ -86,8 +83,6 @@
             border-color: #087f8c;
         }
 
-        /* PASSWORD SHOW / HIDE */
-
         .password-wrapper {
             position: relative;
             display: flex;
@@ -111,10 +106,6 @@
             font-size: 18px;
             border: none;
             cursor: pointer;
-        }
-
-        .toggle-password:hover {
-            background: #e8f7f7;
         }
 
         button {
@@ -153,6 +144,19 @@
             text-decoration: none;
         }
 
+        .forgot-link {
+            text-align: right;
+            margin-top: 12px;
+            font-size: 13px;
+        }
+
+        .forgot-link a {
+            color: #087f8c;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
         .hidden {
             display: none;
         }
@@ -162,28 +166,44 @@
             margin-top: 12px;
             font-size: 13px;
             line-height: 1.5;
+            overflow-wrap: anywhere;
         }
 
-    </style>
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #087f8c;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
 
+        .info-text {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        @media(max-width: 480px) {
+            .container {
+                padding: 25px 20px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
 <div class="container">
 
-    <!-- AQUASHIELD LOGO -->
-
     <div class="logo">
-
         <div class="drop">💧</div>
-
         <h1>AQUASHIELD</h1>
-
         <p>Smart Water Quality Protection</p>
-
     </div>
-
 
     <!-- LOGIN SECTION -->
 
@@ -194,25 +214,19 @@
         <form id="loginForm">
 
             <div class="form-group">
-
                 <label>Email Address</label>
-
                 <input
                     type="email"
                     id="loginEmail"
                     placeholder="Enter your email"
                     required
                 >
-
             </div>
 
-
             <div class="form-group">
-
                 <label>Password</label>
 
                 <div class="password-wrapper">
-
                     <input
                         type="password"
                         id="loginPassword"
@@ -224,13 +238,9 @@
                         type="button"
                         class="toggle-password"
                         onclick="togglePassword('loginPassword', this)"
-                        aria-label="Show password"
                     >👁️</button>
-
                 </div>
-
             </div>
-
 
             <button type="submit" id="loginButton">
                 Login
@@ -238,13 +248,13 @@
 
         </form>
 
+        <div class="forgot-link">
+            <a onclick="showForgotPassword()">Forgot Password?</a>
+        </div>
 
         <div class="switch">
-
             Don't have an account?
-
             <a onclick="showRegister()">Register</a>
-
         </div>
 
     </div>
@@ -259,9 +269,7 @@
         <form id="registerForm">
 
             <div class="form-group">
-
                 <label>Full Name</label>
-
                 <input
                     type="text"
                     id="fullName"
@@ -270,30 +278,22 @@
                     maxlength="100"
                     required
                 >
-
             </div>
 
-
             <div class="form-group">
-
                 <label>Email Address</label>
-
                 <input
                     type="email"
                     id="registerEmail"
                     placeholder="Enter your email"
                     required
                 >
-
             </div>
 
-
             <div class="form-group">
-
                 <label>Password</label>
 
                 <div class="password-wrapper">
-
                     <input
                         type="password"
                         id="registerPassword"
@@ -306,20 +306,14 @@
                         type="button"
                         class="toggle-password"
                         onclick="togglePassword('registerPassword', this)"
-                        aria-label="Show password"
                     >👁️</button>
-
                 </div>
-
             </div>
 
-
             <div class="form-group">
-
                 <label>Confirm Password</label>
 
                 <div class="password-wrapper">
-
                     <input
                         type="password"
                         id="confirmPassword"
@@ -332,13 +326,9 @@
                         type="button"
                         class="toggle-password"
                         onclick="togglePassword('confirmPassword', this)"
-                        aria-label="Show password"
                     >👁️</button>
-
                 </div>
-
             </div>
-
 
             <button type="submit" id="registerButton">
                 Create Account
@@ -346,13 +336,126 @@
 
         </form>
 
-
         <div class="switch">
-
             Already have an account?
-
             <a onclick="showLogin()">Login</a>
+        </div>
 
+    </div>
+
+
+    <!-- FORGOT PASSWORD SECTION -->
+
+    <div id="forgotSection" class="hidden">
+
+        <h2>Forgot Password?</h2>
+
+        <p class="info-text">
+            Enter your registered Gmail address.
+            We will send a 6-digit OTP to your email.
+        </p>
+
+        <form id="forgotForm">
+
+            <div class="form-group">
+                <label>Email Address</label>
+
+                <input
+                    type="email"
+                    id="forgotEmail"
+                    placeholder="Enter registered Gmail"
+                    required
+                >
+            </div>
+
+            <button type="submit" id="sendOtpButton">
+                Send OTP
+            </button>
+
+        </form>
+
+        <div class="back-link" onclick="showLogin()">
+            ← Back to Login
+        </div>
+
+    </div>
+
+
+    <!-- RESET PASSWORD SECTION -->
+
+    <div id="resetSection" class="hidden">
+
+        <h2>Reset Password</h2>
+
+        <p class="info-text">
+            Enter the 6-digit OTP sent to your registered email
+            and create your new password.
+        </p>
+
+        <form id="resetForm">
+
+            <div class="form-group">
+                <label>6-Digit OTP</label>
+
+                <input
+                    type="text"
+                    id="resetOtp"
+                    placeholder="Enter OTP"
+                    inputmode="numeric"
+                    maxlength="6"
+                    pattern="[0-9]{6}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>New Password</label>
+
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="newPassword"
+                        placeholder="Enter new password"
+                        minlength="8"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        onclick="togglePassword('newPassword', this)"
+                    >👁️</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Confirm New Password</label>
+
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="confirmNewPassword"
+                        placeholder="Confirm new password"
+                        minlength="8"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        onclick="togglePassword('confirmNewPassword', this)"
+                    >👁️</button>
+                </div>
+            </div>
+
+            <button type="submit" id="resetButton">
+                Reset Password
+            </button>
+
+        </form>
+
+        <div class="back-link" onclick="showForgotPassword()">
+            ← Request another OTP
         </div>
 
     </div>
@@ -366,7 +469,6 @@
         role="status"
         aria-live="polite"
     ></p>
-
 
 </div>
 
@@ -383,37 +485,73 @@
 
         message.style.color =
             success ? "#087f8c" : "#d32f2f";
-
     }
 
 
-    // SHOW REGISTRATION PAGE
+    // HIDE ALL SECTIONS
 
-    function showRegister() {
+    function hideAllSections() {
 
-        document.getElementById("loginSection")
-            .classList.add("hidden");
+        document.getElementById("loginSection").classList.add("hidden");
 
-        document.getElementById("registerSection")
-            .classList.remove("hidden");
+        document.getElementById("registerSection").classList.add("hidden");
+
+        document.getElementById("forgotSection").classList.add("hidden");
+
+        document.getElementById("resetSection").classList.add("hidden");
 
         message.textContent = "";
-
     }
 
 
-    // SHOW LOGIN PAGE
+    // SHOW LOGIN
 
     function showLogin() {
 
-        document.getElementById("registerSection")
-            .classList.add("hidden");
+        hideAllSections();
 
         document.getElementById("loginSection")
             .classList.remove("hidden");
+    }
 
-        message.textContent = "";
 
+    // SHOW REGISTER
+
+    function showRegister() {
+
+        hideAllSections();
+
+        document.getElementById("registerSection")
+            .classList.remove("hidden");
+    }
+
+
+    // SHOW FORGOT PASSWORD
+
+    function showForgotPassword() {
+
+        hideAllSections();
+
+        document.getElementById("forgotSection")
+            .classList.remove("hidden");
+
+        const loginEmail =
+            document.getElementById("loginEmail").value.trim();
+
+        if (loginEmail) {
+            document.getElementById("forgotEmail").value = loginEmail;
+        }
+    }
+
+
+    // SHOW RESET PASSWORD
+
+    function showResetPassword() {
+
+        hideAllSections();
+
+        document.getElementById("resetSection")
+            .classList.remove("hidden");
     }
 
 
@@ -427,21 +565,15 @@
         if (passwordInput.type === "password") {
 
             passwordInput.type = "text";
-
             button.textContent = "🙈";
-
             button.setAttribute("aria-label", "Hide password");
 
         } else {
 
             passwordInput.type = "password";
-
             button.textContent = "👁️";
-
             button.setAttribute("aria-label", "Show password");
-
         }
-
     }
 
 
@@ -467,24 +599,15 @@
         const button =
             document.getElementById("registerButton");
 
-
-        // PASSWORD VALIDATION
-
         if (password !== confirm) {
-
             showMessage("Passwords do not match!");
-
             return;
-
         }
 
-
         button.disabled = true;
-
         button.textContent = "Creating Account...";
 
         showMessage("Please wait...", true);
-
 
         try {
 
@@ -497,29 +620,20 @@
                 },
 
                 body: JSON.stringify({
-
                     full_name: fullName,
-
                     email: email,
-
                     password: password
-
                 })
 
             });
 
-
             const data = await response.json();
 
-
             if (!response.ok) {
-
                 throw new Error(
                     data.detail || "Registration failed"
                 );
-
             }
-
 
             document.getElementById("registerForm").reset();
 
@@ -532,18 +646,14 @@
                 true
             );
 
-
         } catch (error) {
 
             showMessage(error.message || "Something went wrong.");
 
-
         } finally {
 
             button.disabled = false;
-
             button.textContent = "Create Account";
-
         }
 
     });
@@ -556,7 +666,6 @@
 
         event.preventDefault();
 
-
         const email =
             document.getElementById("loginEmail").value.trim();
 
@@ -566,13 +675,10 @@
         const button =
             document.getElementById("loginButton");
 
-
         button.disabled = true;
-
         button.textContent = "Logging in...";
 
         showMessage("Checking login details...", true);
-
 
         try {
 
@@ -587,27 +693,19 @@
                 },
 
                 body: JSON.stringify({
-
                     email: email,
-
                     password: password
-
                 })
 
             });
 
-
             const data = await response.json();
 
-
             if (!response.ok) {
-
                 throw new Error(
                     data.detail || "Invalid email or password"
                 );
-
             }
-
 
             showMessage(
                 "Login successful! Opening dashboard...",
@@ -616,15 +714,181 @@
 
             window.location.href = "/dashboard";
 
-
         } catch (error) {
 
             showMessage(error.message || "Login failed.");
 
             button.disabled = false;
-
             button.textContent = "Login";
+        }
 
+    });
+
+
+    // FORGOT PASSWORD - SEND OTP API
+
+    document.getElementById("forgotForm")
+        .addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const email =
+            document.getElementById("forgotEmail").value.trim();
+
+        const button =
+            document.getElementById("sendOtpButton");
+
+        button.disabled = true;
+        button.textContent = "Sending OTP...";
+
+        showMessage("Sending OTP to your email...", true);
+
+        try {
+
+            const response = await fetch("/api/forgot-password", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    email: email
+                })
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "Unable to send OTP"
+                );
+            }
+
+            // Move to reset section after successful request
+
+            document.getElementById("resetForm").dataset.email = email;
+
+            document.getElementById("resetForm").reset();
+
+            showResetPassword();
+
+            showMessage(
+                "If your account exists, an OTP has been sent. Check your Gmail inbox and spam folder.",
+                true
+            );
+
+        } catch (error) {
+
+            showMessage(error.message || "OTP sending failed.");
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "Send OTP";
+        }
+
+    });
+
+
+    // RESET PASSWORD API
+
+    document.getElementById("resetForm")
+        .addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const email = this.dataset.email;
+
+        const otp =
+            document.getElementById("resetOtp").value.trim();
+
+        const newPassword =
+            document.getElementById("newPassword").value;
+
+        const confirmPassword =
+            document.getElementById("confirmNewPassword").value;
+
+        const button =
+            document.getElementById("resetButton");
+
+        if (!email) {
+            showMessage("Please request an OTP first.");
+            showForgotPassword();
+            return;
+        }
+
+        if (!/^[0-9]{6}$/.test(otp)) {
+            showMessage("Enter a valid 6-digit OTP.");
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            showMessage("Passwords do not match!");
+            return;
+        }
+
+        if (newPassword.length < 8) {
+            showMessage("Password must contain at least 8 characters.");
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Resetting Password...";
+
+        showMessage("Verifying OTP...", true);
+
+        try {
+
+            const response = await fetch("/api/reset-password", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    email: email,
+
+                    otp: otp,
+
+                    new_password: newPassword
+
+                })
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "Password reset failed"
+                );
+            }
+
+            document.getElementById("resetForm").reset();
+
+            showLogin();
+
+            document.getElementById("loginEmail").value = email;
+
+            showMessage(
+                "Password reset successful! Please login with your new password.",
+                true
+            );
+
+        } catch (error) {
+
+            showMessage(error.message || "Password reset failed.");
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "Reset Password";
         }
 
     });
@@ -632,5 +896,4 @@
 </script>
 
 </body>
-
 </html>
