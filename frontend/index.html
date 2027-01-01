@@ -2,40 +2,114 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#087f8c">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>AQUASHIELD | Water Quality Monitoring</title>
+
     <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .account-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .user-welcome {
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            background: #ffffff;
+            color: #087f8c;
+            border: none;
+            padding: 10px 17px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: #e0f7f7;
+        }
+
+        @media (max-width: 600px) {
+            .account-actions {
+                justify-content: center;
+                margin-top: 12px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
+    <!-- HEADER -->
+
     <header class="header">
+
         <div class="brand">
             <span class="brand-icon">💧</span>
+
             <div>
                 <h1>AQUASHIELD</h1>
                 <p>Smart Water Quality Protection</p>
             </div>
         </div>
 
-        <div class="connection">
-            <span class="status-dot" id="statusDot"></span>
-            <span id="connectionStatus">Connecting...</span>
+        <div class="account-actions">
+
+            <span class="user-welcome" id="userWelcome">
+                Welcome!
+            </span>
+
+            <button class="logout-btn" id="logoutButton"
+                    onclick="logoutUser()">
+                Logout
+            </button>
+
+            <div class="connection">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="connectionStatus">Connecting...</span>
+            </div>
+
         </div>
+
     </header>
+
+
+    <!-- MAIN DASHBOARD -->
 
     <main class="container">
 
         <section class="welcome">
+
             <div>
                 <p class="eyebrow">MONITORING SYSTEM</p>
+
                 <h2>Water Quality Dashboard</h2>
-                <p>Monitor water parameters and detect unusual changes.</p>
+
+                <p>
+                    Monitor water parameters and detect unusual changes.
+                </p>
             </div>
+
             <div class="live-label">● LIVE MONITORING</div>
+
         </section>
 
+
+        <!-- WATER QUALITY METRICS -->
+
         <section class="metrics">
+
             <div class="metric-card">
                 <p>pH LEVEL</p>
                 <h3 id="phValue">--</h3>
@@ -53,35 +127,144 @@
                 <h3 id="temperatureValue">--</h3>
                 <span>Water temperature (°C)</span>
             </div>
+
         </section>
 
+
+        <!-- OVERALL STATUS -->
+
         <section class="panel">
+
             <h3>Overall System Status</h3>
+
             <div id="waterStatus" class="status-message">
                 Waiting for sensor readings...
             </div>
+
             <p class="updated">
                 Last updated:
                 <span id="lastUpdated">--</span>
             </p>
+
         </section>
 
+
+        <!-- WATER QUALITY ALERTS -->
+
         <section class="panel">
+
             <h3>Water Quality Alerts</h3>
+
             <div id="alertBox">
                 <p>Waiting for readings...</p>
             </div>
+
         </section>
 
-        <!-- Reading History Section -->
-        <section class="panel history-panel">
-            <h3>Water Reading History</h3>
-            <p>Previously recorded water quality readings.</p>
 
-            <p id="historyStatus">Loading reading history...</p>
+        <!-- AI ALERT HISTORY -->
+
+        <section class="panel">
+
+            <h3>AI Alert History</h3>
+
+            <p>Previously detected abnormal water quality conditions.</p>
+
+            <p id="aiHistoryStatus">
+                Loading AI alert history...
+            </p>
 
             <div class="history-table-container">
+
                 <table class="history-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Alert Message</th>
+                            <th>Severity</th>
+                            <th>Date & Time</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="aiHistoryTableBody">
+
+                        <tr>
+                            <td colspan="4">
+                                No AI alerts available.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- LIVE PH GRAPH -->
+
+        <section class="panel">
+
+            <h3>Live pH Level Monitoring</h3>
+
+            <p>Real-time pH level changes over time.</p>
+
+            <div class="chart-container">
+                <canvas id="phChart"></canvas>
+            </div>
+
+        </section>
+
+
+        <!-- LIVE TURBIDITY GRAPH -->
+
+        <section class="panel">
+
+            <h3>Live Turbidity Monitoring</h3>
+
+            <p>Real-time water cloudiness changes.</p>
+
+            <div class="chart-container">
+                <canvas id="turbidityChart"></canvas>
+            </div>
+
+        </section>
+
+
+        <!-- LIVE TEMPERATURE GRAPH -->
+
+        <section class="panel">
+
+            <h3>Live Temperature Monitoring</h3>
+
+            <p>Real-time water temperature changes.</p>
+
+            <div class="chart-container">
+                <canvas id="temperatureChart"></canvas>
+            </div>
+
+        </section>
+
+
+        <!-- READING HISTORY -->
+
+        <section class="panel history-panel">
+
+            <h3>Water Reading History</h3>
+
+            <p>Previously recorded water quality readings.</p>
+
+            <p id="historyStatus">
+                Loading reading history...
+            </p>
+
+            <div class="history-table-container">
+
+                <table class="history-table">
+
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -91,30 +274,137 @@
                             <th>Date & Time</th>
                         </tr>
                     </thead>
+
                     <tbody id="historyTableBody">
+
                         <tr>
-                            <td colspan="5">Loading data...</td>
+                            <td colspan="5">
+                                Loading data...
+                            </td>
                         </tr>
+
                     </tbody>
+
                 </table>
+
             </div>
+
         </section>
 
+
+        <!-- DEMO NOTICE -->
+
         <section class="notice">
+
             <strong>Demo Mode:</strong>
+
             Readings are simulated for this prototype. These readings
             are not actual sensor measurements and cannot confirm
             whether water is safe to drink.
+
         </section>
 
     </main>
+
+
+    <!-- FOOTER -->
 
     <footer>
         AQUASHIELD © 2026 |
         Automated Water Quality Protection System
     </footer>
 
+
+    <!-- EXISTING DASHBOARD JAVASCRIPT -->
+
     <script src="/static/script.js"></script>
+
+
+    <!-- USER PROFILE AND LOGOUT -->
+
+    <script>
+
+        // GET LOGGED-IN USER DETAILS
+
+        async function loadUserProfile() {
+
+            try {
+
+                const response = await fetch("/api/me", {
+                    method: "GET",
+                    credentials: "same-origin"
+                });
+
+                if (!response.ok) {
+                    window.location.replace("/");
+                    return;
+                }
+
+                const data = await response.json();
+
+                // Supports either direct user data or nested user data.
+                const user = data.user || data;
+
+                if (!user.full_name) {
+                    window.location.replace("/");
+                    return;
+                }
+
+                document.getElementById("userWelcome").textContent =
+                    "Welcome, " + user.full_name + "!";
+
+            } catch (error) {
+
+                console.error("Profile loading failed:", error);
+                window.location.replace("/");
+
+            }
+
+        }
+
+
+        // LOGOUT FUNCTION
+
+        async function logoutUser() {
+
+            const button = document.getElementById("logoutButton");
+
+            button.disabled = true;
+            button.textContent = "Logging out...";
+
+            try {
+
+                const response = await fetch("/api/logout", {
+                    method: "POST",
+                    credentials: "same-origin"
+                });
+
+                if (!response.ok) {
+                    throw new Error("Logout failed");
+                }
+
+                window.location.replace("/");
+
+            } catch (error) {
+
+                console.error("Logout error:", error);
+
+                button.disabled = false;
+                button.textContent = "Logout";
+
+                alert("Unable to logout. Please try again.");
+
+            }
+
+        }
+
+
+        // LOAD PROFILE WHEN DASHBOARD OPENS
+
+        loadUserProfile();
+
+    </script>
+
 
 </body>
 </html>

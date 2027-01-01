@@ -1,18 +1,130 @@
 
+let phChart = null;
+let turbidityChart = null;
+let temperatureChart = null;
+
+let phLabels = [];
+let phValues = [];
+
+let turbidityLabels = [];
+let turbidityValues = [];
+
+let temperatureLabels = [];
+let temperatureValues = [];
+
+// 1. Initialize pH Chart
+function initializePHChart() {
+    const ctx = document.getElementById("phChart");
+
+    phChart = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: phLabels,
+            datasets: [{
+                label: "pH Level",
+                data: phValues,
+                borderWidth: 2,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    min: 0,
+                    max: 14
+                }
+            }
+        }
+    });
+}
+
+// 2. Initialize Turbidity Chart
+function initializeTurbidityChart() {
+    const ctx = document.getElementById("turbidityChart");
+
+    turbidityChart = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: turbidityLabels,
+            datasets: [{
+                label: "Turbidity (NTU)",
+                data: turbidityValues,
+                borderWidth: 2,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+// 3. Initialize Temperature Chart
+function initializeTemperatureChart() {
+    const ctx = document.getElementById("temperatureChart");
+
+    temperatureChart = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: temperatureLabels,
+            datasets: [{
+                label: "Temperature (°C)",
+                data: temperatureValues,
+                borderWidth: 2,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+// 4. Update All Graphs
+function updateGraphs(ph, turbidity, temperature, timestamp) {
+    const time = new Date(timestamp).toLocaleTimeString();
+
+    phLabels.push(time);
+    phValues.push(ph);
+
+    turbidityLabels.push(time);
+    turbidityValues.push(turbidity);
+
+    temperatureLabels.push(time);
+    temperatureValues.push(temperature);
+
+    if (phLabels.length > 20) {
+        phLabels.shift();
+        phValues.shift();
+
+        turbidityLabels.shift();
+        turbidityValues.shift();
+
+        temperatureLabels.shift();
+        temperatureValues.shift();
+    }
+
+    phChart.update();
+    turbidityChart.update();
+    temperatureChart.update();
+}
+
+// 5. Get Live Water Quality Data
 async function getWaterQuality() {
-
-    const connectionStatus =
-        document.getElementById("connectionStatus");
-
-    const statusDot =
-        document.getElementById("statusDot");
-
-    const waterStatus =
-        document.getElementById("waterStatus");
-
-    const alertBox =
-        document.getElementById("alertBox");
-
     try {
         const response = await fetch("/api/water-quality");
 
@@ -22,152 +134,226 @@ async function getWaterQuality() {
 
         const data = await response.json();
 
-        const ph = Number(data.pH);
-        const turbidity = Number(data.turbidity);
-        const temperature = Number(data.temperature);
+        const ph = data.pH;
+        const turbidity = data.turbidity;
+        const temperature = data.temperature;
 
-        // Display readings
         document.getElementById("phValue").textContent = ph;
 
         document.getElementById("turbidityValue").textContent =
-            turbidity + " NTU";
+            turbidity;
 
         document.getElementById("temperatureValue").textContent =
             temperature + " °C";
 
-        // Display time
         document.getElementById("lastUpdated").textContent =
             new Date(data.timestamp).toLocaleTimeString();
 
-        // Connection status
-        connectionStatus.textContent = "Connected";
-        statusDot.style.background = "#16a36a";
+        document.getElementById("connectionStatus").textContent =
+            "Connected";
 
-        // Check demo thresholds
-        let alerts = [];
+        updateGraphs(ph, turbidity, temperature, data.timestamp);
 
-        if (ph < 6.5 || ph > 8.5) {
-            alerts.push("pH level is outside the configured demo range.");
-        }
+        const waterStatus = document.getElementById("waterStatus");
+        const alertBox = document.getElementById("alertBox");
 
-        if (turbidity > 5) {
-            alerts.push("Turbidity is above the configured demo threshold.");
-        }
+if (data.ai_detection) {
 
-        if (temperature > 35) {
-            alerts.push("Temperature is above the configured demo threshold.");
-        }
+    const ai = data.ai_detection;
 
-        // Display alerts
-        if (alerts.length > 0) {
-            waterStatus.textContent =
-                "Warning: Unusual readings detected";
+    waterStatus.textContent =
+        ai.status + " | Severity: " + ai.severity;
 
-            waterStatus.className = "status-message warning";
+    waterStatus.className = "status-message";
 
-            alertBox.innerHTML = "";
-
-            alerts.forEach(function(message) {
-                const item = document.createElement("div");
-                item.className = "alert-item";
-                item.textContent = "⚠ " + message;
-                alertBox.appendChild(item);
-            });
-
-        } else {
-            waterStatus.textContent =
-                "No configured threshold alerts detected";
-
-            waterStatus.className = "status-message";
-
-            alertBox.innerHTML =
-                '<div class="no-alert">✓ No demo threshold alerts detected.</div>';
-        }
-
-        // Load saved database history
-        await loadReadingHistory();
-
-    } catch (error) {
-        connectionStatus.textContent = "Disconnected";
-        statusDot.style.background = "#e74c3c";
-
-        waterStatus.textContent =
-            "Unable to connect to backend";
-
-        waterStatus.className = "status-message warning";
-
-        alertBox.textContent =
-            "Please check whether the backend server is running.";
-
-        console.error("Error:", error);
+    if (ai.status === "NORMAL") {
+        waterStatus.classList.add("safe");
+    } else if (ai.status === "WARNING") {
+        waterStatus.classList.add("warning");
+    } else {
+        waterStatus.classList.add("critical");
     }
+
+    const allAlerts = [
+        ...(ai.alerts || []),
+        ...(ai.critical_alerts || [])
+    ];
+
+    alertBox.innerHTML = "";
+
+    allAlerts.forEach(alert => {
+        const p = document.createElement("p");
+        p.textContent = alert;
+        alertBox.appendChild(p);
+    });
 }
 
 
-// Load water reading history
+    } catch (error) {
+        console.error("Water Quality Error:", error);
+
+        document.getElementById("connectionStatus").textContent =
+            "Disconnected";
+    }
+}
+
+// 6. Load Water Reading History
 async function loadReadingHistory() {
-
-    const tableBody =
-        document.getElementById("historyTableBody");
-
-    const historyStatus =
-        document.getElementById("historyStatus");
-
     try {
         const response = await fetch("/api/history");
 
         if (!response.ok) {
-            throw new Error("History API request failed");
+            throw new Error("History API failed");
         }
 
-        const data = await response.json();
+        const result = await response.json();
 
-        if (data.status !== "success") {
-            throw new Error("Unable to retrieve history");
-        }
+        // API returns readings inside result.readings
+        const data = result.readings;
+
+        const tableBody =
+            document.getElementById("historyTableBody");
+
+        const historyStatus =
+            document.getElementById("historyStatus");
 
         tableBody.innerHTML = "";
 
-        if (data.readings.length === 0) {
+        if (!data || data.length === 0) {
             tableBody.innerHTML =
                 '<tr><td colspan="5">No readings available.</td></tr>';
 
-            historyStatus.textContent = "No saved records yet.";
+            historyStatus.textContent =
+                "No reading history found.";
+
             return;
         }
 
-        data.readings.forEach(function(reading) {
-
+        data.forEach(reading => {
             const row = document.createElement("tr");
-
-            const recordedTime =
-                new Date(reading.recorded_at).toLocaleString();
 
             row.innerHTML = `
                 <td>${reading.id}</td>
                 <td>${reading.ph}</td>
-                <td>${reading.turbidity} NTU</td>
+                <td>${reading.turbidity}</td>
                 <td>${reading.temperature} °C</td>
-                <td>${recordedTime}</td>
+                <td>${new Date(reading.recorded_at).toLocaleString()}</td>
             `;
 
             tableBody.appendChild(row);
         });
 
         historyStatus.textContent =
-            "Total saved readings: " + data.total_records;
+            `Total readings: ${result.total_records}`;
 
     } catch (error) {
-        historyStatus.textContent =
-            "Unable to load reading history.";
+        console.error("History Error:", error);
 
-        console.error("History error:", error);
+        document.getElementById("historyStatus").textContent =
+            "Unable to load reading history.";
     }
 }
 
+// Load AI Alert History
+async function loadAIAlertHistory() {
+    try {
+        const response = await fetch("/api/ai-alert-history");
 
-// First reading
+        if (!response.ok) {
+            throw new Error("AI Alert History API failed");
+        }
+
+        const result = await response.json();
+
+        const tableBody =
+            document.getElementById("aiHistoryTableBody");
+
+        const historyStatus =
+            document.getElementById("aiHistoryStatus");
+
+        tableBody.innerHTML = "";
+
+        const alerts = result.alerts || [];
+
+        if (alerts.length === 0) {
+            tableBody.innerHTML =
+                '<tr><td colspan="4">No AI alerts available.</td></tr>';
+
+            historyStatus.textContent = "No abnormal readings detected.";
+
+            return;
+        }
+
+        alerts.forEach(alert => {
+            const row = document.createElement("tr");
+
+            const idCell = document.createElement("td");
+            idCell.textContent = alert.id;
+
+            const messageCell = document.createElement("td");
+            messageCell.textContent = alert.alert_message;
+
+            const severityCell = document.createElement("td");
+severityCell.textContent = alert.severity;
+
+const severity = alert.severity.toLowerCase();
+
+severityCell.classList.add("severity-" + severity);
+            const dateCell = document.createElement("td");
+            dateCell.textContent =
+                new Date(alert.recorded_at).toLocaleString();
+ 
+            row.append(
+                idCell,
+                messageCell,
+                severityCell,
+                dateCell
+            );
+
+            tableBody.appendChild(row);
+        });
+
+        historyStatus.textContent =
+            "Total AI alerts: " + result.total_alerts;
+
+    } catch (error) {
+        console.error("AI Alert History Error:", error);
+
+        document.getElementById("aiHistoryStatus").textContent =
+            "Unable to load AI alert history.";
+    }
+}
+
+// 7. Initialize Dashboard
+initializePHChart();
+initializeTurbidityChart();
+initializeTemperatureChart();
+
+// 8. Load Data
 getWaterQuality();
-
-// Refresh every 3 seconds
+loadReadingHistory();
+loadAIAlertHistory();
+// 9. Automatic Live Updates
 setInterval(getWaterQuality, 3000);
+
+// 10. Automatic History Updates
+setInterval(loadReadingHistory, 15000);
+// 11. Automatic AI Alert History Updates
+setInterval(loadAIAlertHistory, 15000);
+
+// Register AQUASHIELD Service Worker
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker
+            .register("/static/service-worker.js")
+            .then((registration) => {
+                console.log(
+                    "AQUASHIELD App Ready:",
+                    registration.scope
+                );
+            })
+            .catch((error) => {
+                console.error("Service Worker Error:", error);
+            });
+    });
+}
