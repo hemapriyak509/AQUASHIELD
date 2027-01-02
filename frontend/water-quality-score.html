@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQUASHIELD | Water Quality Score</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #071b19;
+            color: #ecfdf5;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        header h2 {
+            color: #34d399;
+        }
+
+        a {
+            color: #34d399;
+            text-decoration: none;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #a7c4b8;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .notice {
+            background: #17352c;
+            border: 1px solid #287b59;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            color: #a7f3d0;
+        }
+
+        .score-card, .parameter-card {
+            background: #102923;
+            border: 1px solid #245344;
+            border-radius: 14px;
+            padding: 25px;
+        }
+
+        .score-card {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .gauge {
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            margin: 25px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: conic-gradient(#10b981 0deg, #245344 0deg);
+            position: relative;
+        }
+
+        .gauge::before {
+            content: "";
+            position: absolute;
+            width: 155px;
+            height: 155px;
+            border-radius: 50%;
+            background: #102923;
+        }
+
+        .score {
+            position: relative;
+            z-index: 1;
+            font-size: 42px;
+            font-weight: bold;
+            color: #6ee7b7;
+        }
+
+        #qualityStatus {
+            color: #6ee7b7;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .parameters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .parameter-card h3 {
+            color: #6ee7b7;
+            margin-bottom: 15px;
+        }
+
+        .value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .status {
+            color: #a7c4b8;
+        }
+
+        button {
+            background: #10b981;
+            color: #052e24;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            background: #34d399;
+        }
+
+        #message {
+            color: #a7f3d0;
+            margin-top: 20px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <h2>💧 AQUASHIELD</h2>
+        <a href="/">← Back to Home</a>
+    </header>
+
+    <h1>💧 Water Quality Score</h1>
+
+    <p class="subtitle">
+        View an indicative score calculated from the latest
+        simulated water quality readings.
+    </p>
+
+    <div class="notice">
+        DEMO SCORE: This is an illustrative software score based on
+        configured thresholds. It is not a certified water safety
+        assessment and does not prove that water is safe to drink.
+    </div>
+
+    <section class="score-card">
+        <h2>Overall Water Quality Score</h2>
+
+        <div class="gauge" id="gauge">
+            <div class="score" id="score">--</div>
+        </div>
+
+        <div id="qualityStatus">Waiting for readings...</div>
+
+        <button onclick="loadScore()">Refresh Score</button>
+    </section>
+
+    <section class="parameters">
+
+        <div class="parameter-card">
+            <h3>🧪 pH Level</h3>
+            <div class="value" id="phValue">--</div>
+            <div class="status" id="phStatus">Waiting...</div>
+        </div>
+
+        <div class="parameter-card">
+            <h3>🌊 Turbidity</h3>
+            <div class="value" id="turbidityValue">--</div>
+            <div class="status" id="turbidityStatus">Waiting...</div>
+        </div>
+
+        <div class="parameter-card">
+            <h3>🌡️ Temperature</h3>
+            <div class="value" id="temperatureValue">--</div>
+            <div class="status" id="temperatureStatus">Waiting...</div>
+        </div>
+
+    </section>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+function checkStatus(value, min, max) {
+    return value >= min && value <= max ? "Within configured range" : "Outside configured range";
+}
+
+function calculateScore(ph, turbidity, temperature) {
+    let score = 100;
+
+    if (ph < 6.5 || ph > 8.5) score -= 35;
+    if (turbidity > 5) score -= 35;
+    if (temperature < 20 || temperature > 35) score -= 20;
+
+    return Math.max(0, score);
+}
+
+async function loadScore() {
+    const message = document.getElementById("message");
+    message.textContent = "Analyzing latest demo reading...";
+
+    try {
+        const response = await fetch("/api/water-quality");
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch water readings");
+        }
+
+        const data = await response.json();
+
+        const ph = Number(data.ph);
+        const turbidity = Number(data.turbidity);
+        const temperature = Number(data.temperature);
+
+        if (![ph, turbidity, temperature].every(Number.isFinite)) {
+            throw new Error("Invalid reading values received");
+        }
+
+        document.getElementById("phValue").textContent = ph.toFixed(2);
+        document.getElementById("turbidityValue").textContent = turbidity.toFixed(2);
+        document.getElementById("temperatureValue").textContent = temperature.toFixed(2) + " °C";
+
+        document.getElementById("phStatus").textContent =
+            checkStatus(ph, 6.5, 8.5);
+
+        document.getElementById("turbidityStatus").textContent =
+            turbidity <= 5 ? "Within configured range" : "Above configured threshold";
+
+        document.getElementById("temperatureStatus").textContent =
+            checkStatus(temperature, 20, 35);
+
+        const score = calculateScore(ph, turbidity, temperature);
+
+        document.getElementById("score").textContent = score;
+
+        document.getElementById("gauge").style.background =
+            `conic-gradient(#10b981 ${score * 3.6}deg, #245344 0deg)`;
+
+        let status = "Good";
+
+        if (score < 50) status = "Poor";
+        else if (score < 80) status = "Needs Attention";
+
+        document.getElementById("qualityStatus").textContent = status;
+
+        message.textContent = "Demo score updated successfully.";
+
+    } catch (error) {
+        message.textContent = "Error: " + error.message;
+    }
+}
+
+loadScore();
+</script>
+
+</body>
+</html>

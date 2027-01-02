@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQUASHIELD | AI Anomaly Detection</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #071b19;
+            color: #ecfdf5;
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        header h2 {
+            color: #34d399;
+        }
+
+        a {
+            color: #34d399;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .heading p {
+            color: #a7c4b8;
+            line-height: 1.6;
+        }
+
+        .notice {
+            background: #17352c;
+            border: 1px solid #287b59;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            color: #a7f3d0;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: #102923;
+            border: 1px solid #245344;
+            padding: 25px;
+            border-radius: 14px;
+        }
+
+        .card h3 {
+            color: #6ee7b7;
+            margin-bottom: 15px;
+        }
+
+        .card p {
+            color: #b7cec4;
+            line-height: 1.6;
+        }
+
+        .status {
+            margin-top: 25px;
+            background: #102923;
+            border: 1px solid #245344;
+            padding: 25px;
+            border-radius: 14px;
+        }
+
+        #aiResult {
+            margin-top: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #6ee7b7;
+        }
+
+        button {
+            background: #10b981;
+            color: #052e24;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #34d399;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 18px;
+            }
+
+            .heading h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <h2>💧 AQUASHIELD</h2>
+            <a href="/">← Back to Home</a>
+        </header>
+
+        <section class="heading">
+            <h1>AI Anomaly Detection</h1>
+            <p>
+                Monitor water quality readings and identify unusual
+                changes using AQUASHIELD's anomaly detection system.
+            </p>
+        </section>
+
+        <div class="notice">
+            DEMO MODE: This page uses simulated water readings and
+            rule-based anomaly detection. It is not connected to real sensors.
+        </div>
+
+        <section class="cards">
+
+            <div class="card">
+                <h3>🧪 pH Monitoring</h3>
+                <p>
+                    Identifies pH readings outside the configured
+                    normal range of 6.5 to 8.5.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>🌊 Turbidity Monitoring</h3>
+                <p>
+                    Detects turbidity readings above the configured
+                    threshold of 5 NTU.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>🌡️ Temperature Monitoring</h3>
+                <p>
+                    Checks temperature readings against the configured
+                    range of 20°C to 35°C.
+                </p>
+            </div>
+
+        </section>
+
+        <section class="status">
+            <h2>AI Detection Status</h2>
+            <p>Click below to check the latest demo water reading.</p>
+
+            <button onclick="checkAnomaly()">Check Water Quality</button>
+
+            <div id="aiResult">Waiting for analysis...</div>
+        </section>
+
+    </div>
+
+    <script>
+        async function checkAnomaly() {
+            const result = document.getElementById("aiResult");
+
+            result.textContent = "Analyzing...";
+
+            try {
+                const response = await fetch("/api/water-quality");
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error("Unable to fetch water readings");
+                }
+
+                const ai = data.ai_detection || {};
+
+                const status = ai.status || "UNKNOWN";
+                const severity = ai.severity || "UNKNOWN";
+
+                result.textContent =
+                    "Status: " + status + " | Severity: " + severity;
+
+            } catch (error) {
+                result.textContent = "Error: " + error.message;
+            }
+        }
+    </script>
+
+</body>
+</html>

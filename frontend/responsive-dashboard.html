@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQUASHIELD | Responsive Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #071b19;
+            color: #ecfdf5;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        header h2 {
+            color: #34d399;
+        }
+
+        a {
+            color: #34d399;
+            text-decoration: none;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #a7c4b8;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .notice {
+            background: #17352c;
+            border: 1px solid #287b59;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            color: #a7f3d0;
+        }
+
+        .preview {
+            background: #102923;
+            border: 1px solid #245344;
+            border-radius: 15px;
+            padding: 22px;
+        }
+
+        .preview h2 {
+            color: #6ee7b7;
+            margin-bottom: 20px;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .metric {
+            background: #17352c;
+            padding: 20px;
+            border-radius: 12px;
+            min-width: 0;
+        }
+
+        .metric h3 {
+            font-size: 14px;
+            color: #a7c4b8;
+            margin-bottom: 12px;
+        }
+
+        .metric p {
+            font-size: clamp(20px, 4vw, 30px);
+            font-weight: bold;
+            color: #6ee7b7;
+            overflow-wrap: anywhere;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .feature {
+            background: #17352c;
+            padding: 18px;
+            border-radius: 10px;
+            line-height: 1.6;
+        }
+
+        .feature strong {
+            color: #6ee7b7;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button {
+            background: #10b981;
+            color: #052e24;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #34d399;
+        }
+
+        #screenInfo {
+            color: #a7f3d0;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 15px;
+            }
+
+            .metrics {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .metrics {
+                grid-template-columns: 1fr;
+            }
+
+            .preview {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <h2>💧 AQUASHIELD</h2>
+        <a href="/">← Back to Home</a>
+    </header>
+
+    <h1>📱 Responsive Dashboard</h1>
+
+    <p class="subtitle">
+        AQUASHIELD is designed to adapt to different screen sizes,
+        including desktops, laptops, tablets and mobile devices.
+    </p>
+
+    <div class="notice">
+        DEMO PREVIEW: This page demonstrates responsive layout.
+        The readings below are illustrative sample values.
+    </div>
+
+    <section class="preview">
+        <h2>Dashboard Preview</h2>
+
+        <div class="metrics">
+            <div class="metric">
+                <h3>pH Level</h3>
+                <p>7.2</p>
+            </div>
+
+            <div class="metric">
+                <h3>Turbidity</h3>
+                <p>2.5 NTU</p>
+            </div>
+
+            <div class="metric">
+                <h3>Temperature</h3>
+                <p>28 °C</p>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature">
+                <strong>📊 Analytics</strong>
+                <p>View water quality trends.</p>
+            </div>
+
+            <div class="feature">
+                <strong>🤖 AI Detection</strong>
+                <p>Identify unusual readings.</p>
+            </div>
+
+            <div class="feature">
+                <strong>🔔 Smart Alerts</strong>
+                <p>View anomaly notifications.</p>
+            </div>
+
+            <div class="feature">
+                <strong>💧 Quality Score</strong>
+                <p>View the indicative demo score.</p>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button onclick="window.location.href='/dashboard'">
+                Open Full Dashboard
+            </button>
+
+            <button onclick="checkScreen()">
+                Check Screen Size
+            </button>
+        </div>
+
+        <p id="screenInfo">Click Check Screen Size to test your device.</p>
+    </section>
+
+</div>
+
+<script>
+function checkScreen() {
+    const width = window.innerWidth;
+    let device = "Desktop";
+
+    if (width <= 420) {
+        device = "Mobile";
+    } else if (width <= 700) {
+        device = "Tablet / Small screen";
+    }
+
+    document.getElementById("screenInfo").textContent =
+        "Screen width: " + width + "px | Layout: " + device;
+}
+</script>
+
+</body>
+</html>

@@ -2,7 +2,10 @@
 let phChart = null;
 let turbidityChart = null;
 let temperatureChart = null;
-
+// AQUASHIELD Dark Theme Chart Settings
+Chart.defaults.color = "#b8d8c3";
+Chart.defaults.borderColor = "rgba(145, 190, 160, 0.15)";
+Chart.defaults.font.family = "Segoe UI";
 let phLabels = [];
 let phValues = [];
 

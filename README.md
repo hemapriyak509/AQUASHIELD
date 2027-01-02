@@ -1,3 +1,8 @@
+<p align="center">
+  <img src="assets/aquashield-logo.png"
+       alt="AQUASHIELD Logo"
+       width="250">
+</p>
 # 💧 AQUASHIELD
 ### AI-Based Water Quality Monitoring and Anomaly Detection System
 

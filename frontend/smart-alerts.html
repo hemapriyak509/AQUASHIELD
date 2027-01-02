@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQUASHIELD | Smart Alerts</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #071b19;
+            color: #ecfdf5;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        header h2 {
+            color: #34d399;
+        }
+
+        a {
+            color: #34d399;
+            text-decoration: none;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #a7c4b8;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .notice {
+            background: #17352c;
+            border: 1px solid #287b59;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            color: #a7f3d0;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card, .alert-section {
+            background: #102923;
+            border: 1px solid #245344;
+            border-radius: 13px;
+            padding: 22px;
+        }
+
+        .card h3 {
+            color: #a7c4b8;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .count {
+            font-size: 30px;
+            font-weight: bold;
+            color: #6ee7b7;
+        }
+
+        .alert-section h2 {
+            margin-bottom: 18px;
+        }
+
+        .alert-item {
+            background: #17352c;
+            border-left: 5px solid #fbbf24;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .alert-item.high {
+            border-left-color: #ef4444;
+        }
+
+        .alert-item.medium {
+            border-left-color: #f59e0b;
+        }
+
+        .alert-item.low {
+            border-left-color: #10b981;
+        }
+
+        .alert-item strong {
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .alert-item p {
+            color: #b7cec4;
+            line-height: 1.5;
+        }
+
+        #alertList {
+            margin-top: 15px;
+        }
+
+        button {
+            background: #10b981;
+            color: #052e24;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #34d399;
+        }
+
+        #message {
+            color: #a7f3d0;
+            margin-top: 12px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <h2>💧 AQUASHIELD</h2>
+        <a href="/">← Back to Home</a>
+    </header>
+
+    <h1>🔔 Smart Alerts</h1>
+    <p class="subtitle">
+        Monitor water quality warnings and view AI-generated
+        anomaly alerts from the AQUASHIELD system.
+    </p>
+
+    <div class="notice">
+        DEMO MODE: Alerts are generated from simulated water readings.
+        They do not represent real-world sensor notifications.
+    </div>
+
+    <section class="summary">
+        <div class="card">
+            <h3>Total Alerts</h3>
+            <div class="count" id="totalAlerts">--</div>
+        </div>
+
+        <div class="card">
+            <h3>High Severity</h3>
+            <div class="count" id="highAlerts">--</div>
+        </div>
+
+        <div class="card">
+            <h3>Medium Severity</h3>
+            <div class="count" id="mediumAlerts">--</div>
+        </div>
+
+        <div class="card">
+            <h3>Low Severity</h3>
+            <div class="count" id="lowAlerts">--</div>
+        </div>
+    </section>
+
+    <section class="alert-section">
+        <h2>Recent Alert History</h2>
+        <button onclick="loadAlerts()">Refresh Alerts</button>
+        <p id="message">Loading alerts...</p>
+        <div id="alertList"></div>
+    </section>
+
+</div>
+
+<script>
+async function loadAlerts() {
+    const list = document.getElementById("alertList");
+    const message = document.getElementById("message");
+
+    message.textContent = "Loading alerts...";
+    list.innerHTML = "";
+
+    try {
+        const response = await fetch("/api/ai-alert-history");
+
+        if (!response.ok) {
+            throw new Error("Could not load alert history");
+        }
+
+        const data = await response.json();
+
+        const alerts = Array.isArray(data)
+            ? data
+            : (data.alerts || data.history || data.readings || []);
+
+        document.getElementById("totalAlerts").textContent = alerts.length;
+
+        let high = 0, medium = 0, low = 0;
+
+        alerts.forEach(alert => {
+            const severity = String(
+                alert.severity || alert.ai_severity || "LOW"
+            ).toUpperCase();
+
+            if (severity === "HIGH" || severity === "CRITICAL") high++;
+            else if (severity === "MEDIUM") medium++;
+            else low++;
+
+            const item = document.createElement("div");
+
+            item.className = "alert-item " +
+                (severity === "HIGH" || severity === "CRITICAL"
+                    ? "high"
+                    : severity === "MEDIUM" ? "medium" : "low");
+
+            const heading = document.createElement("strong");
+            heading.textContent = severity + " ALERT";
+
+            const description = document.createElement("p");
+            description.textContent =
+                alert.message ||
+                alert.alert_message ||
+                alert.description ||
+                alert.anomaly_type ||
+                "Water quality anomaly detected.";
+
+            const time = document.createElement("p");
+            time.textContent =
+                alert.recorded_at || alert.created_at || "";
+
+            item.appendChild(heading);
+            item.appendChild(description);
+            item.appendChild(time);
+            list.appendChild(item);
+        });
+
+        document.getElementById("highAlerts").textContent = high;
+        document.getElementById("mediumAlerts").textContent = medium;
+        document.getElementById("lowAlerts").textContent = low;
+
+        message.textContent = alerts.length
+            ? "Alert history loaded successfully."
+            : "No alerts available yet.";
+
+    } catch (error) {
+        message.textContent = "Error: " + error.message;
+    }
+}
+
+loadAlerts();
+</script>
+
+</body>
+</html>

@@ -212,14 +212,31 @@ AQUASHIELD Team
 
 @app.get("/")
 def home():
-    return FileResponse(FRONTEND_DIR / "login.html")
+    return FileResponse(FRONTEND_DIR / "home.html")
 
 
 @app.get("/login")
 def login_page():
     return FileResponse(FRONTEND_DIR / "login.html")
 
-
+@app.get("/live-monitoring")
+def live_monitoring_page():
+    return FileResponse(FRONTEND_DIR / "live-monitoring.html")
+@app.get("/ai-detection")
+def ai_detection_page():
+    return FileResponse(FRONTEND_DIR / "ai-detection.html")
+@app.get("/smart-alerts")
+def smart_alerts_page():
+    return FileResponse(FRONTEND_DIR / "smart-alerts.html")
+@app.get("/data-analytics")
+def data_analytics_page():
+    return FileResponse(FRONTEND_DIR / "data-analytics.html")
+@app.get("/water-quality-score")
+def water_quality_score_page():
+    return FileResponse(FRONTEND_DIR / "water-quality-score.html")
+@app.get("/responsive-dashboard")
+def responsive_dashboard_page():
+    return FileResponse(FRONTEND_DIR / "responsive-dashboard.html")
 @app.get("/dashboard")
 def dashboard(request: Request):
 

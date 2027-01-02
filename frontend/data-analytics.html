@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQUASHIELD | Data Analytics</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #071b19;
+            color: #ecfdf5;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        header h2 {
+            color: #34d399;
+        }
+
+        a {
+            color: #34d399;
+            text-decoration: none;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #a7c4b8;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .notice {
+            background: #17352c;
+            border: 1px solid #287b59;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            color: #a7f3d0;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card, .chart-card {
+            background: #102923;
+            border: 1px solid #245344;
+            padding: 22px;
+            border-radius: 13px;
+        }
+
+        .card h3 {
+            color: #a7c4b8;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .value {
+            color: #6ee7b7;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .chart-card h2 {
+            color: #6ee7b7;
+            font-size: 19px;
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            height: 250px;
+            position: relative;
+        }
+
+        .message {
+            margin-top: 20px;
+            color: #a7f3d0;
+        }
+
+        button {
+            background: #10b981;
+            color: #052e24;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        button:hover {
+            background: #34d399;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <h2>💧 AQUASHIELD</h2>
+        <a href="/">← Back to Home</a>
+    </header>
+
+    <h1>📊 Water Quality Data Analytics</h1>
+
+    <p class="subtitle">
+        Analyze historical water quality readings and understand
+        changes in important water parameters.
+    </p>
+
+    <div class="notice">
+        DEMO MODE: Analytics are based on stored simulated readings,
+        not measurements from real water sensors.
+    </div>
+
+    <button onclick="loadAnalytics()">Refresh Analytics</button>
+
+    <section class="summary">
+        <div class="card">
+            <h3>Total Readings</h3>
+            <div class="value" id="total">--</div>
+        </div>
+
+        <div class="card">
+            <h3>Average pH</h3>
+            <div class="value" id="avgPH">--</div>
+        </div>
+
+        <div class="card">
+            <h3>Average Turbidity</h3>
+            <div class="value" id="avgTurbidity">--</div>
+        </div>
+
+        <div class="card">
+            <h3>Average Temperature</h3>
+            <div class="value" id="avgTemperature">--</div>
+        </div>
+    </section>
+
+    <section class="charts">
+
+        <div class="chart-card">
+            <h2>pH Trend</h2>
+            <div class="chart-container">
+                <canvas id="phChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h2>Turbidity Trend</h2>
+            <div class="chart-container">
+                <canvas id="turbidityChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h2>Temperature Trend</h2>
+            <div class="chart-container">
+                <canvas id="temperatureChart"></canvas>
+            </div>
+        </div>
+
+    </section>
+
+    <p class="message" id="message">Loading analytics...</p>
+
+</div>
+
+<script>
+let phChart, turbidityChart, temperatureChart;
+
+function createChart(canvasId, label, values, color) {
+    return new Chart(document.getElementById(canvasId), {
+        type: "line",
+        data: {
+            labels: values.map((_, index) => "Reading " + (index + 1)),
+            datasets: [{
+                label: label,
+                data: values,
+                borderColor: color,
+                backgroundColor: color + "22",
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { color: "#ecfdf5" }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: "#a7c4b8" },
+                    grid: { color: "#245344" }
+                },
+                y: {
+                    ticks: { color: "#a7c4b8" },
+                    grid: { color: "#245344" }
+                }
+            }
+        }
+    });
+}
+
+async function loadAnalytics() {
+    const message = document.getElementById("message");
+    message.textContent = "Loading analytics...";
+
+    try {
+        const response = await fetch("/api/history");
+
+        if (!response.ok) {
+            throw new Error("Unable to load reading history");
+        }
+
+        const result = await response.json();
+        const readings = result.readings || [];
+
+        if (!readings.length) {
+            message.textContent = "No historical readings available.";
+            return;
+        }
+
+        const ph = readings.map(r => Number(r.ph)).filter(Number.isFinite);
+        const turbidity = readings.map(r => Number(r.turbidity)).filter(Number.isFinite);
+        const temperature = readings.map(r => Number(r.temperature)).filter(Number.isFinite);
+
+        function average(values) {
+            return values.length
+                ? (values.reduce((a, b) => a + b, 0) / values.length).toFixed(2)
+                : "--";
+        }
+
+        document.getElementById("total").textContent = readings.length;
+        document.getElementById("avgPH").textContent = average(ph);
+        document.getElementById("avgTurbidity").textContent = average(turbidity);
+        document.getElementById("avgTemperature").textContent = average(temperature);
+
+        if (phChart) phChart.destroy();
+        if (turbidityChart) turbidityChart.destroy();
+        if (temperatureChart) temperatureChart.destroy();
+
+        phChart = createChart("phChart", "pH", ph, "#34d399");
+        turbidityChart = createChart("turbidityChart", "Turbidity", turbidity, "#38bdf8");
+        temperatureChart = createChart("temperatureChart", "Temperature", temperature, "#fbbf24");
+
+        message.textContent = "Analytics loaded successfully.";
+
+    } catch (error) {
+        message.textContent = "Error: " + error.message;
+    }
+}
+
+loadAnalytics();
+</script>
+
+</body>
+</html>
